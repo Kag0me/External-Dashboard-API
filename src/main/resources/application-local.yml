@@ -1,0 +1,16 @@
+spring:
+  config:
+    import: "optional:file:dev/.env[.properties]"
+  datasource:
+    url: "jdbc:postgresql://127.0.0.1:5432/insights?currentSchema=app,public"
+    username: insights
+    password: "${APP_PASSWORD}"
+    hikari:
+      maximum-pool-size: 4
+  flyway:
+    default-schema: app
+    locations: classpath:db/migration
+
+oracle:
+  url: "jdbc:oracle:thin:@//127.0.0.1:1521/FREEPDB1"
+  password: "${READER_PASSWORD}"
