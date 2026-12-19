@@ -1,12 +1,10 @@
 package com.xfc1;
 
-import com.zaxxer.hikari.HikariDataSource;
-import jakarta.annotation.PreDestroy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
@@ -25,20 +23,11 @@ class LocalQueries {
                   BigDecimal change, List<Point> points) {}
     record Problem(String code, String message, String requestId, boolean retryable) {}
 
-    private final HikariDataSource pool = new HikariDataSource();
-    private final JdbcTemplate fx = new JdbcTemplate(pool);
+    private final JdbcTemplate fx;
 
-    LocalQueries(@Value("${oracle.url}") String url, @Value("${oracle.password}") String password) {
-        pool.setJdbcUrl(url);
-        pool.setUsername("xfc_reader");
-        pool.setPassword(password);
-        pool.setMaximumPoolSize(3);
-        pool.setConnectionTimeout(5000);
-        fx.setQueryTimeout(5);
+    LocalQueries(OracleReader reader) {
+        fx = reader.jdbc();
     }
-
-    @PreDestroy
-    void close() { pool.close(); }
 
     @PostMapping("/queries")
     ResponseEntity<?> query(@RequestBody Query q) {

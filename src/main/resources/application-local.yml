@@ -14,3 +14,7 @@ spring:
 oracle:
   url: "jdbc:oracle:thin:@//127.0.0.1:1521/FREEPDB1"
   password: "${READER_PASSWORD}"
+  username: xfc_reader
+  catalog:
+    schema: XFC_DATA
+    objects: AGREEMENT,COLLATERAL,COUNTERPARTY,FX_SPOT
