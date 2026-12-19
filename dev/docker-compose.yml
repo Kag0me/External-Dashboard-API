@@ -1,0 +1,36 @@
+name: xfc1
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    ports: ["127.0.0.1:1521:1521"]
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?run node dev/init.cjs}
+      READER_PASSWORD: ${READER_PASSWORD:?missing}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./ready.sh:/opt/xfc-ready.sh:ro
+      - ./oracle:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh && bash /opt/xfc-ready.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+  postgres:
+    image: pgvector/pgvector:pg17
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: insights
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      APP_PASSWORD: ${APP_PASSWORD:?missing}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d insights"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  oracle_data:
+  pg_data:

@@ -1,0 +1,5 @@
+const fs = require('node:fs')
+const crypto = require('node:crypto')
+const path = require('node:path')
+const config = fs.readFileSync(path.join(__dirname,'.env.example'),'utf8')
+fs.writeFileSync(path.join(__dirname,'.env'),config.replace(/=$/gm, ()=>'=Xf1'+crypto.randomBytes(12).toString('hex')), {flag:'wx',mode:0o600})

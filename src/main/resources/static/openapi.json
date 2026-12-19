@@ -1,0 +1,174 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "XFC1 Insights local API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/queries": {
+      "post": {
+        "operationId": "queryFx",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observations in chronological order, change = last minus first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Insufficient observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Pair": {
+        "type": "string",
+        "enum": [
+          "EURUSD",
+          "GBPUSD",
+          "USDJPY"
+        ]
+      },
+      "Query": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "$ref": "#/components/schemas/Pair"
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "pair",
+          "sessions"
+        ]
+      },
+      "Point": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "spot": {
+            "type": "number"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "spot",
+          "revision"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "$ref": "#/components/schemas/Pair"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "change": {
+            "type": "number"
+          },
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          }
+        },
+        "required": [
+          "pair",
+          "asOf",
+          "unit",
+          "source",
+          "change",
+          "points"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId",
+          "retryable"
+        ]
+      }
+    }
+  }
+}
